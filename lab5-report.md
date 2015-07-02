@@ -88,14 +88,14 @@ paxos被用于决策操作之间的执行顺序，每个节点的内存中记录
 
 我直接给出方法吧：
 
-1. 维护最大实例号
+1. 维护最大实例号<br/>
 通过修改paxos，维护一个值`high_seq`, 表示该节点知道的最大实例号。在`prepare`阶段，将`high_seq`的值携带在原有的请求当中，相应的，在处理prepare请求时，需要更新`high_seq`的值。
 
-2. 获取最大实例号
+2. 获取最大实例号<br/>
 恢复节点询问其他节点，获取其知道的最大实例号`high_seq`，如果有`majority`的节点回复了请求，则成功，否则继续询问其他节点。
     `max_high_seq`是所有回复中的最大`high_seq`，即为所求。
 
-3. 强制decided实例
+3. 强制decided实例<br/>
 当恢复节点得到`max_high_seq`后，通过自身的paxos节点不断提交空的提案，这期间该paxos不对任何prepare请求，accept请求进行处理，只对decide请求进行处理。
 
     当 <=`max_high_seq`的实例，都已经decided了，这个时候，paxos可以再次提供服务。
@@ -127,7 +127,7 @@ paxos被用于决策操作之间的执行顺序，每个节点的内存中记录
 
 ##GC：Push与Pull的抉择
 
-受之前paxos的影响， 关于paxos中log回收，采用的将done的值携带在prepre的请求当中。但是在这里，**虽然lab5的测试无法测出来，这种方式是不正确的！**。
+受之前paxos的影响， 关于paxos中log回收，采用的将done的值携带在prepare的请求当中。但是在这里，**虽然lab5的测试无法测出来，这种方式是不正确的！**。
 
 **Trick**
 
